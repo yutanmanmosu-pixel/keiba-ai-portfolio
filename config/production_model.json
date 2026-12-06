@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "model_version": "win-logreg-20260917-093828",
+  "model_family": "win-logreg",
+  "feature_set_version": "jv-features-v1",
+  "model_dir": "models/production/win-logreg-20260917-093828",
+  "model_sha256": "d47e2be4ef9fb3a10088d144e2a1db6e13205add9afe3242eac7b6f9039f78f7",
+  "selected_at": "2026-09-17T12:12:29+09:00",
+  "note": "Phase 3B 本番モデル（C=0.1、α=1.1556、jv-features-v1）。2025年最終評価済み。"
+}

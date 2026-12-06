@@ -1,0 +1,84 @@
+{
+  "manifest": "race_day_version",
+  "created_at": "2026-09-26T21:04:22+09:00",
+  "race_date": "2026-09-27",
+  "note": "この manifest が明日の実戦version。研究変更は入れない（2026-09-26 freeze）。",
+  "win_single": {
+    "active_model": "candidates/timepoint-v8-live-20260921-201904",
+    "primary_ev": "EV_projected",
+    "slots": [
+      "30",
+      "20",
+      "10",
+      "5"
+    ],
+    "personal_final": "5分前（無ければ10→20→30分前の最新）",
+    "public_final": "10分前"
+  },
+  "umaren": {
+    "strategy": "PROJECTED-V3",
+    "pair_model": "umaren-pl-v8adj-g080-lam065-m3-v1",
+    "odds_cap": 30.0,
+    "ev_minimum": 1.0,
+    "ev_maximum": null,
+    "max_points": 5,
+    "stake_yen": 100,
+    "race_filter": null,
+    "kelly": false,
+    "conservative_ev_used": false,
+    "decided_by": "docs/umaren_v3_conservative_ev_research.md（A PROJECTED 維持）"
+  },
+  "win5": {
+    "morning": "fetch-win5 + predict-win5（07:00ゲート）",
+    "primary": "11時前後の期待値重視スナップショット（win5_ev_auto_snapshots・上書きしない）",
+    "timestamps_shown": [
+      "ai_predicted_at",
+      "odds_acquired_at",
+      "decision_confirmed_at"
+    ]
+  },
+  "jvlink": {
+    "exclusive_lock": "Global\\KeibaAI_JVLink_ExclusiveAccess",
+    "priority": [
+      "win v8",
+      "win DB save",
+      "public publish",
+      "umaren forward",
+      "v9 shadow / research"
+    ]
+  },
+  "public_publish": {
+    "project": "example-public",
+    "passed_explicitly": true
+  },
+  "scheduled_tasks": [
+    "keiba-win5-morning-gate",
+    "keiba-run-timepoints-gate",
+    "keiba-win5-1100-gate"
+  ],
+  "git": {
+    "head": "82317efa48d10cbaaff59a3d750f295e41f3de9b",
+    "branch": "master",
+    "dirty_file_count": 1
+  },
+  "fingerprint_sha256_16": {
+    "src/keiba_ai/timepoint_commands.py": "4e3777663f86ce4a",
+    "src/keiba_ai/jvlink_lock.py": "9457283f416384a7",
+    "src/keiba_ai/jvlink_client.py": "93fcd59893759b51",
+    "src/keiba_ai/win5_auto_ev.py": "47916de01f354e74",
+    "src/keiba_ai/umaren_forward.py": "bf8d45ffb0789892",
+    "src/keiba_ai/umaren_forward_b.py": "2d282d008196d198",
+    "src/keiba_ai/dashboard/app.py": "b5eb52eb9f919d25",
+    "src/keiba_ai/dashboard/mobile_ui.py": "addbaae0aa4ee04e",
+    "src/keiba_ai/dashboard/umaren_view.py": "0b7669397928087c",
+    "src/keiba_ai/dashboard/win5_view.py": "6300b5560408cf48",
+    "src/keiba_ai/dashboard/views.py": "fea9ea99a93d6b46",
+    "scripts/run_timepoints_gate.py": "491a6e022c26a63c",
+    "scripts/run_win5_morning_gate.py": "d5065cb60b4943ad",
+    "scripts/run_win5_1100_gate.py": "fed0c825e5992e30"
+  },
+  "readiness": {
+    "ready": true,
+    "blockers": []
+  }
+}

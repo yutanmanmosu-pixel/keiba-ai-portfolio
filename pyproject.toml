@@ -1,0 +1,49 @@
+[build-system]
+requires = ["setuptools>=80"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "keiba_ai"
+version = "0.1.0"
+description = "JRA-VAN Data Lab.のデータを使う個人用の競馬予想AI（Phase 3B: 本番用勝率モデル）"
+readme = "README.md"
+requires-python = ">=3.14"
+# 再現性のため、動作確認したバージョンに固定する（仕様 6章）。
+dependencies = [
+    "numpy==2.5.3",
+    "pandas==3.0.5",
+    "scikit-learn==1.9.1",
+    # 確率補正の α 探索（production_calibration.py の scipy.optimize.minimize_scalar）で直接使う
+    "scipy==1.18.1",
+    "joblib==1.6.0",
+    # v3 勝率モデル（win-lgbm。production_model_lgbm.py）。画面（.venv-dashboard）は保存済みの予測を読むだけなので不要
+    "lightgbm==4.7.0",
+    # JV-Link（COM）を64bit版Pythonから呼ぶ。Windowsのみ。
+    "pywin32==312; sys_platform == 'win32'",
+]
+
+[project.optional-dependencies]
+dev = ["pytest==9.1.1"]
+# Phase 4: スマホ閲覧画面（読取り専用）。pyarrow が入ると pandas の文字列の格納方式が変わるため、
+# 本番の学習・予測に使う .venv には入れず、別の仮想環境 .venv-dashboard に入れる（README 13章）。
+dashboard = [
+    "streamlit==1.64.0",
+    "pyarrow==25.0.1",
+    "altair==6.3.0",
+    "starlette==1.6.0",
+    "uvicorn==0.53.0",
+    "websockets==16.1.1",
+    "protobuf==7.36.1",
+    "pillow==12.3.0",
+    "requests==2.34.2",
+]
+
+[project.scripts]
+keiba-ai = "keiba_ai.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

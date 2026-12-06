@@ -1,0 +1,50 @@
+# このリポジトリはソースコード閲覧用のポートフォリオです。実データ・学習済みモデル・実行時の生成物は含めません。
+
+# 仮想環境
+.venv/
+.venv-dashboard/
+
+# 実データ（JRA-VAN 由来のデータは再配布しない）・DB
+data/
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+*.csv
+*.tsv
+*.pkl
+*.pickle
+*.parquet
+*.feather
+
+# 学習済みモデル・評価レポート
+models/
+*.joblib
+*.lgb
+*.onnx
+
+# ログ・実行時の生成物
+logs/
+*.log
+*.pid
+public_site/build/
+
+# 秘密情報・認証
+.env
+.env.*
+.dev.vars
+.wrangler/
+wrangler.toml
+*.pem
+*.key
+
+# キャッシュ・ビルド生成物
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+build/
+dist/
+node_modules/

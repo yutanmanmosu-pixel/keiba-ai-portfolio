@@ -1,0 +1,327 @@
+<title>単勝AI予測</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+  :root {
+    --ground: #f7f5f0;
+    --surface: #ffffff;
+    --surface-sunken: #f0ede6;
+    --ink: #1a1d23;
+    --ink-soft: #5c6270;
+    --ink-faint: #8b909c;
+    --line: #e2ded4;
+    --indigo: #2f4a73;
+    --indigo-soft: #e8edf5;
+    --turf: #1f7a5a;
+    --gold: #9a7420;
+    --gold-soft: #f5edda;
+    --body: "Zen Kaku Gothic New", "Hiragino Kaku Gothic ProN", "Yu Gothic", system-ui, sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --ground: #14171c;
+      --surface: #1c2027;
+      --surface-sunken: #232830;
+      --ink: #e9ebef;
+      --ink-soft: #a8aeba;
+      --ink-faint: #767d8a;
+      --line: #2c323b;
+      --indigo: #8fb0de;
+      --indigo-soft: #232c3a;
+      --turf: #5cc3a0;
+      --gold: #d6b163;
+      --gold-soft: #2e2820;
+    }
+  }
+  :root[data-theme="dark"] {
+    --ground: #14171c;
+    --surface: #1c2027;
+    --surface-sunken: #232830;
+    --ink: #e9ebef;
+    --ink-soft: #a8aeba;
+    --ink-faint: #767d8a;
+    --line: #2c323b;
+    --indigo: #8fb0de;
+    --indigo-soft: #232c3a;
+    --turf: #5cc3a0;
+    --gold: #d6b163;
+    --gold-soft: #2e2820;
+  }
+
+  body {
+    background: var(--ground);
+    color: var(--ink);
+    font-family: var(--body);
+    line-height: 1.55;
+    padding-block: 0 40px;
+    padding-inline: 16px;
+    max-width: 560px;
+    margin-inline: auto;
+  }
+  .masthead {
+    position: sticky;
+    top: env(safe-area-inset-top, 0px);
+    z-index: 5;
+    background: var(--ground);
+    padding-block: 18px 12px;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 18px;
+  }
+  .masthead h1 {
+    margin: 0;
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: .04em;
+  }
+  .masthead .meta {
+    margin-top: 4px;
+    font-size: 12px;
+    color: var(--ink-soft);
+    font-family: var(--mono);
+    font-variant-numeric: tabular-nums;
+  }
+  .race {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 14px 14px 10px;
+    margin-bottom: 14px;
+  }
+  .race-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 8px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--line);
+  }
+  .race-name {
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: .02em;
+  }
+  .race-post {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--ink-soft);
+    font-variant-numeric: tabular-nums;
+  }
+  .slot {
+    margin-left: auto;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--indigo);
+    background: var(--indigo-soft);
+    border-radius: 999px;
+    padding: 3px 9px;
+    white-space: nowrap;
+  }
+  .rank-toggle {
+    display: flex;
+    gap: 6px;
+    margin-top: 10px;
+  }
+  .rank-toggle button {
+    flex: 1;
+    font-family: var(--body);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 8px 6px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink-soft);
+  }
+  .rank-toggle button.active {
+    background: var(--indigo);
+    color: #fff;
+    border-color: var(--indigo);
+  }
+  .horse {
+    display: grid;
+    grid-template-columns: 26px 1fr;
+    gap: 10px;
+    padding: 11px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .horse:last-child { border-bottom: 0; }
+  .rank {
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-faint);
+    text-align: right;
+    padding-top: 2px;
+    font-variant-numeric: tabular-nums;
+  }
+  .horse.top .rank { color: var(--gold); }
+  .name-row {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .number {
+    font-family: var(--mono);
+    font-weight: 600;
+    font-size: 12px;
+    background: var(--surface-sunken);
+    border-radius: 5px;
+    padding: 2px 7px;
+    font-variant-numeric: tabular-nums;
+  }
+  .horse.top .number { background: var(--gold-soft); color: var(--gold); }
+  .name { font-size: 15px; font-weight: 500; }
+  .figures {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-top: 5px;
+  }
+  .figure { display: flex; align-items: baseline; gap: 5px; }
+  .figure .label { font-size: 11px; color: var(--ink-faint); }
+  .figure .value {
+    font-family: var(--mono);
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+  }
+  .figure.ev .value { color: var(--ink-soft); }
+  .figure.ev.high .value { color: var(--turf); font-weight: 600; }
+  .empty {
+    background: var(--surface);
+    border: 1px dashed var(--line);
+    border-radius: 12px;
+    padding: 28px 18px;
+    text-align: center;
+    color: var(--ink-soft);
+    font-size: 14px;
+  }
+  .footer {
+    margin-top: 22px;
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+    font-size: 12px;
+    color: var(--ink-faint);
+    line-height: 1.7;
+  }
+</style>
+
+<header class="masthead">
+  <h1>単勝AI予測</h1>
+  <div class="meta" id="meta"></div>
+  <div class="rank-toggle" id="rankToggle">
+    <button type="button" id="btnEv">期待値ランキング</button>
+    <button type="button" id="btnProb">AI勝率ランキング</button>
+  </div>
+</header>
+<main id="races"></main>
+<p class="footer" id="footer"></p>
+
+<script>
+  // 公開用に書き出された予測だけ（ローカルのDB・管理機能へはつながっていない）
+  const DATA = /*__PREDICTIONS__*/null;
+
+  const text = (value) => (value === null || value === undefined || value === "" ? "--" : String(value));
+  const el = (tag, className, content) => {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (content !== undefined) node.textContent = content;
+    return node;
+  };
+
+  function figure(label, value, extraClass) {
+    const wrap = el("div", "figure" + (extraClass ? " " + extraClass : ""));
+    wrap.append(el("span", "label", label), el("span", "value", value));
+    return wrap;
+  }
+
+  // 表示モード（"ev"=期待値ランキング／"prob"=AI勝率ランキング）。切替はページ内だけで完結し、再読み込み・通信は行わない。
+  let MODE = "ev";
+  const RANK_FIELD = { ev: "rank", prob: "win_probability_rank" };
+
+  function activeRank(horse) {
+    const value = horse[RANK_FIELD[MODE]];
+    return value === null || value === undefined ? null : value;
+  }
+
+  function sortedHorses(horses) {
+    const field = RANK_FIELD[MODE];
+    return (horses || []).slice().sort((a, b) => {
+      const ra = a[field], rb = b[field];
+      if (ra === null || ra === undefined) return 1;
+      if (rb === null || rb === undefined) return -1;
+      return ra - rb;
+    });
+  }
+
+  function renderHorse(horse) {
+    const rank = activeRank(horse);
+    const row = el("div", "horse" + (rank === 1 ? " top" : ""));
+    row.append(el("div", "rank", rank === null ? "--" : rank + "位"));
+    const body = el("div");
+    const nameRow = el("div", "name-row");
+    nameRow.append(el("span", "number", text(horse.number) + "番"), el("span", "name", text(horse.name)));
+    const figures = el("div", "figures");
+    figures.append(
+      figure("AI勝率", horse.win_probability === null ? "--" : horse.win_probability.toFixed(1) + "%",
+        MODE === "prob" ? "ev high" : ""),
+      figure("予測最終オッズ", horse.predicted_final_odds === null ? "--" : horse.predicted_final_odds.toFixed(1) + "倍"),
+      figure("期待値", horse.expected_value === null ? "--" : horse.expected_value.toFixed(2),
+        "ev" + (MODE === "ev" && horse.expected_value !== null && horse.expected_value >= 1 ? " high" : ""))
+    );
+    body.append(nameRow, figures);
+    row.append(body);
+    return row;
+  }
+
+  function renderRace(race) {
+    const card = el("section", "race");
+    const head = el("div", "race-head");
+    head.append(el("span", "race-name", text(race.place) + text(race.race_number) + "R"));
+    head.append(el("span", "race-post", "発走 " + text(race.post_time)));
+    if (race.final_slot) head.append(el("span", "slot", "最終予測：" + race.final_slot));
+    card.append(head);
+    sortedHorses(race.horses).forEach((horse) => card.append(renderHorse(horse)));
+    return card;
+  }
+
+  function renderToggle() {
+    const btnEv = document.getElementById("btnEv");
+    const btnProb = document.getElementById("btnProb");
+    if (!btnEv || !btnProb) return;
+    btnEv.classList.toggle("active", MODE === "ev");
+    btnProb.classList.toggle("active", MODE === "prob");
+    btnEv.onclick = () => { MODE = "ev"; render(); };
+    btnProb.onclick = () => { MODE = "prob"; render(); };
+  }
+
+  function render() {
+    const data = DATA && typeof DATA === "object" ? DATA : null;
+    const races = data && Array.isArray(data.races) ? data.races : [];
+    const meta = document.getElementById("meta");
+    const list = document.getElementById("races");
+    const footer = document.getElementById("footer");
+    meta.textContent = data && data.race_date
+      ? data.race_date + "　更新 " + text(data.generated_at)
+      : "予測の準備中です";
+    renderToggle();
+    list.textContent = "";
+    if (!races.length) {
+      list.append(el("div", "empty", "この日の予測はまだ公開されていません。"));
+    } else {
+      races.forEach((race) => list.append(renderRace(race)));
+    }
+    footer.textContent = (data && data.note ? data.note + " " : "")
+      + "期待値は「AI勝率 × 予測最終オッズ」です。表示は閲覧専用で、更新は行われません。";
+  }
+
+  try {
+    render();
+  } catch (error) {
+    const list = document.getElementById("races");
+    if (list) {
+      list.textContent = "";
+      list.append(el("div", "empty", "予測を表示できませんでした。時間をおいて開き直してください。"));
+    }
+  }
+</script>
